@@ -9,7 +9,7 @@ import { client } from "../../client.config";
 
 const navItems = [
   { label: "Tjänster", href: "/#tjanster" },
-  { label: "Om oss", href: "/om-oss" },
+  { label: "Om oss", href: "/#om-oss" },
   { label: "Referenser", href: "/#referenser" },
   { label: "FAQ", href: "/#faq" },
   { label: "Kontakt", href: "/#kontakt" },

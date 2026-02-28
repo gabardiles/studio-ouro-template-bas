@@ -3,9 +3,8 @@
  * Stats bar spans full container width below. All content from client.config.ts.
  */
 
-import Link from "next/link";
 import Image from "next/image";
-import { ImageIcon, ArrowRight } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 import { client } from "../../client.config";
 
 export function About() {
@@ -31,13 +30,6 @@ export function About() {
                 {about.secondaryBody}
               </p>
             )}
-
-            <Link
-              href="/om-oss"
-              className="mt-6 inline-flex items-center gap-1.5 text-base font-medium text-zinc-700 transition-colors hover:text-zinc-900"
-            >
-              Läs mer om oss <ArrowRight className="h-4 w-4" />
-            </Link>
           </div>
 
           <div className="flex items-center justify-center">

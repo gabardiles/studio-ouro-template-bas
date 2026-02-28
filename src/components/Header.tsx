@@ -5,10 +5,10 @@
  * Hides on scroll down, reappears on scroll up. All content from client.config.ts.
  */
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Phone, Menu, X, ChevronDown } from "lucide-react";
+import { Phone, Menu, X } from "lucide-react";
 import { client } from "../../client.config";
 import { getPrimaryCtaHref } from "@/lib/cta";
 
@@ -17,19 +17,11 @@ function scrollToId(id: string) {
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-const serviceLinks = client.services.map((s) => ({
-  label: s.title,
-  href: `/tjanster/${s.slug}`,
-}));
-
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const isHome = pathname === "/";
 
   useEffect(() => {
@@ -42,16 +34,6 @@ export function Header() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setServicesOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   return (
@@ -85,52 +67,17 @@ export function Header() {
 
         {/* ── Desktop nav ─────────────────────────────── */}
         <nav className="hidden items-center gap-7 lg:flex">
-          {/* Tjänster dropdown */}
-          <div ref={dropdownRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setServicesOpen(!servicesOpen)}
-              aria-expanded={servicesOpen}
-              aria-label="Tjänster – visa undermeny"
-              className="flex cursor-pointer items-center gap-1 text-[15px] font-medium text-zinc-500 transition-colors hover:text-zinc-900"
-            >
-              Tjänster
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${servicesOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-
-            {servicesOpen && (
-              <div className="absolute left-1/2 top-full mt-3 w-60 -translate-x-1/2 rounded-lg border border-zinc-100 bg-white p-2 shadow-xl">
-                {/* Anchor to services section on homepage */}
-                <Link
-                  href="/#tjanster"
-                  className="block rounded-md px-3 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-50"
-                  onClick={() => {
-                    setServicesOpen(false);
-                    if (isHome) scrollToId("tjanster");
-                  }}
-                >
-                  Alla tjänster
-                </Link>
-                <div className="my-1 border-t border-zinc-100" />
-                {serviceLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="block rounded-md px-3 py-2.5 text-sm text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
-                    onClick={() => setServicesOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
           <Link
-            href="/om-oss"
+            href="/#tjanster"
             className="text-[15px] font-medium text-zinc-500 transition-colors hover:text-zinc-900"
+            onClick={() => isHome && scrollToId("tjanster")}
+          >
+            Tjänster
+          </Link>
+          <Link
+            href="/#om-oss"
+            className="text-[15px] font-medium text-zinc-500 transition-colors hover:text-zinc-900"
+            onClick={() => isHome && scrollToId("om-oss")}
           >
             Om oss
           </Link>
@@ -182,48 +129,23 @@ export function Header() {
       {open && (
         <div className="border-t border-zinc-100 bg-white px-4 pb-6 pt-4 lg:hidden">
           <nav className="flex flex-col gap-1">
-            {/* Tjänster accordion */}
-            <button
-              type="button"
-              onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
-              aria-expanded={mobileServicesOpen}
-              aria-label="Tjänster – visa undermeny"
-              className="flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-3 text-[15px] font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+            <Link
+              href="/#tjanster"
+              className="rounded-md px-3 py-3 text-[15px] font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+              onClick={() => {
+                setOpen(false);
+                if (isHome) scrollToId("tjanster");
+              }}
             >
               Tjänster
-              <ChevronDown
-                className={`h-4 w-4 text-zinc-400 transition-transform duration-200 ${mobileServicesOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-            {mobileServicesOpen && (
-              <div className="ml-3 flex flex-col gap-0.5 border-l-2 border-zinc-100 pl-3">
-                <Link
-                  href="/#tjanster"
-                  className="rounded-md px-3 py-2 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50"
-                  onClick={() => {
-                    setOpen(false);
-                    if (isHome) scrollToId("tjanster");
-                  }}
-                >
-                  Alla tjänster
-                </Link>
-                {serviceLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="rounded-md px-3 py-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-50"
-                    onClick={() => setOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            )}
-
+            </Link>
             <Link
-              href="/om-oss"
+              href="/#om-oss"
               className="rounded-md px-3 py-3 text-[15px] font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                if (isHome) scrollToId("om-oss");
+              }}
             >
               Om oss
             </Link>
